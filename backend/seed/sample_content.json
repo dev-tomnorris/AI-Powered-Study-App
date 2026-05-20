@@ -1,0 +1,50 @@
+{
+  "topics": [
+    {
+      "title": "Python Basics",
+      "description": "Core Python concepts for beginners.",
+      "sort_order": 0,
+      "lessons": [
+        {
+          "title": "Variables and Types",
+          "body_markdown": "# Variables and Types\n\nPython variables are created by assignment. Common built-in types include `int`, `float`, `str`, and `bool`.\n\n```python\nname = \"Ada\"\nage = 42\nis_active = True\n```\n",
+          "sort_order": 0,
+          "flashcards": [
+            {
+              "front": "How do you assign a value to a variable in Python?",
+              "back": "Use the `=` operator, e.g. `x = 10`."
+            },
+            {
+              "front": "Which built-in type represents text?",
+              "back": "`str` (string)."
+            },
+            {
+              "front": "What does `type(3.14)` return?",
+              "back": "`<class 'float'>` — the value is a float."
+            }
+          ],
+          "quizzes": [
+            {
+              "title": "Variables Quiz",
+              "questions": [
+                {
+                  "type": "multiple_choice",
+                  "prompt": "Which statement creates a string variable?",
+                  "options_json": "[\"x = 42\", \"x = 'hello'\", \"x = True\", \"x = None\"]",
+                  "correct_answer": "x = 'hello'",
+                  "explanation": "Quotes denote string literals in Python."
+                },
+                {
+                  "type": "short_answer",
+                  "prompt": "What keyword checks an object's type?",
+                  "correct_answer": "type",
+                  "explanation": "`type(obj)` returns the object's class."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

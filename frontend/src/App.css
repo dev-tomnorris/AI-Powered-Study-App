@@ -1,0 +1,530 @@
+.layout {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  text-align: left;
+}
+
+.layout-header h1 {
+  font-size: 1.75rem;
+  margin: 0.5rem 0 0;
+  line-height: 1.25;
+}
+
+.layout-brand {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.layout-brand a {
+  font-weight: 600;
+}
+
+.layout-back {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.layout-content {
+  margin-top: 1.5rem;
+}
+
+.page-description {
+  color: inherit;
+  opacity: 0.85;
+  margin: 0 0 1.25rem;
+}
+
+.card-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card-link {
+  display: block;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.card-link:hover {
+  border-color: #646cff;
+}
+
+.card-title {
+  display: block;
+  font-weight: 600;
+}
+
+.card-meta {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.status {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+}
+
+.status-loading {
+  opacity: 0.8;
+}
+
+.status-error {
+  background: color-mix(in srgb, #ff6b6b 18%, transparent);
+  border: 1px solid color-mix(in srgb, #ff6b6b 45%, transparent);
+}
+
+.status-empty {
+  opacity: 0.75;
+  font-style: italic;
+}
+
+.section {
+  margin-top: 2rem;
+}
+
+.section h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.section-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.lesson-body {
+  margin: 0;
+}
+
+.lesson-markdown {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  overflow-x: auto;
+}
+
+.study-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.study-link {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.study-link-disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.session-stats {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, #646cff 12%, transparent);
+  font-size: 0.95rem;
+}
+
+.flashcard-study {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.study-progress {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.flashcard {
+  min-height: 10rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  cursor: pointer;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.flashcard-face {
+  display: block;
+  line-height: 1.5;
+}
+
+.flashcard:not(.flashcard-flipped) .flashcard-back {
+  display: none;
+}
+
+.flashcard-flipped .flashcard-front {
+  display: none;
+}
+
+.study-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.study-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.study-actions button {
+  min-width: 6rem;
+}
+
+.study-exit {
+  align-self: center;
+  background: transparent;
+  opacity: 0.8;
+}
+
+.study-complete {
+  text-align: center;
+}
+
+.study-complete h2 {
+  margin-top: 0;
+}
+
+.study-link-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quiz-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.quiz-question {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+}
+
+.quiz-question legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quiz-text-input {
+  width: 100%;
+  margin-top: 0.75rem;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+.quiz-results h2 {
+  margin-top: 0;
+}
+
+.quiz-results-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quiz-results-list li {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.result-correct {
+  border-left: 3px solid #4caf50;
+}
+
+.result-wrong {
+  border-left: 3px solid #ff6b6b;
+}
+
+.result-answer {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.quiz-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.weak-area-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.weak-area-card {
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #ff6b6b 35%, transparent);
+  background: color-mix(in srgb, #ff6b6b 8%, transparent);
+}
+
+.weak-area-topic {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.weak-area-lesson {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.weak-area-reasons {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.explain-block {
+  margin-top: 0.75rem;
+}
+
+.btn-explain {
+  background: color-mix(in srgb, #646cff 20%, transparent);
+  border-color: color-mix(in srgb, #646cff 45%, transparent);
+}
+
+.explain-error {
+  margin: 0.5rem 0 0;
+  color: #ff8a8a;
+  font-size: 0.9rem;
+}
+
+.explain-result {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  line-height: 1.55;
+}
+
+.explain-result p {
+  margin: 0;
+}
+
+.explain-meta {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.result-prompt {
+  margin: 0.35rem 0;
+  opacity: 0.9;
+}
+
+.generate-preview h2,
+.generate-preview h3 {
+  margin: 1.25rem 0 0.75rem;
+}
+
+.generate-table-wrap {
+  overflow-x: auto;
+}
+
+.generate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.generate-table th,
+.generate-table td {
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+.generate-table input,
+.generate-table textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.35rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+.table-muted {
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+
+.generate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.preview-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.preview-list li + li {
+  margin-top: 0.35rem;
+}
+
+.page-actions {
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-link {
+  display: inline-block;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-weight: 600;
+}
+
+.content-form {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.content-form-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+.form-error {
+  margin: 0;
+  color: #ff8a8a;
+  font-size: 0.9rem;
+}
+
+.manage-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.manage-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.manage-group {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.manage-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.manage-group-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.btn-danger {
+  border-color: color-mix(in srgb, #ff6b6b 50%, transparent);
+  color: #ff8a8a;
+  background: transparent;
+  flex-shrink: 0;
+}
