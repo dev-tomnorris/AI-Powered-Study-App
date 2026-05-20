@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { getLessonsByTopic, getTopic } from '../api/client'
+import { CardLink } from '../components/Card'
 import { Layout } from '../components/Layout'
 import { NewLessonForm } from '../components/NewLessonForm'
 import { StatusMessage } from '../components/StatusMessage'
@@ -42,24 +43,33 @@ export function TopicDetailPage() {
       {loading ? <StatusMessage variant="loading" /> : null}
       {error ? <StatusMessage variant="error" message={error} /> : null}
       {!loading && !error && topic?.description ? (
-        <p className="page-description">{topic.description}</p>
+        <div className="topic-intro">
+          <p className="topic-intro-text">{topic.description}</p>
+        </div>
       ) : null}
       {!loading && !error && lessons.length === 0 ? (
         <StatusMessage variant="empty" message="No lessons in this topic yet." />
       ) : null}
       {!loading && !error && lessons.length > 0 ? (
-        <ul className="card-list">
-          {lessons.map((lesson) => (
-            <li key={lesson.id}>
-              <Link className="card-link" to={`/lessons/${lesson.id}`}>
-                <span className="card-title">{lesson.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <section className="section section-browse">
+          <h2 className="section-heading">
+            Lessons
+            <span className="section-count">{lessons.length}</span>
+          </h2>
+          <ul className="card-list">
+            {lessons.map((lesson) => (
+              <li key={lesson.id}>
+                <CardLink to={`/lessons/${lesson.id}`}>
+                  <span className="card-title">{lesson.title}</span>
+                </CardLink>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {!loading && !error && Number.isFinite(id) ? (
-        <section className="section">
+        <section className="section section-form">
+          <h2 className="section-heading">Add a lesson</h2>
           <NewLessonForm topicId={id} onCreated={() => setReloadKey((value) => value + 1)} />
         </section>
       ) : null}

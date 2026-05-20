@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   getLesson,
   getLessonQuizzes,
@@ -8,6 +8,7 @@ import {
   submitQuiz,
 } from '../api/client'
 import type { QuizQuestion, QuizSubmitResponse } from '../api/types'
+import { Button, ButtonLink } from '../components/Button'
 import { ExplainButton } from '../components/ExplainButton'
 import { Layout } from '../components/Layout'
 import { StatusMessage } from '../components/StatusMessage'
@@ -112,16 +113,21 @@ export function QuizPage() {
       ) : null}
       {data && data.questions.length > 0 && !result ? (
         <form className="quiz-form" onSubmit={handleSubmit}>
-          <p className="page-description">
-            {data.topicTitle} → {data.lessonTitle}
+          <p className="quiz-context">
+            <span className="quiz-context-topic">{data.topicTitle}</span>
+            <span className="quiz-context-sep" aria-hidden="true">
+              →
+            </span>
+            <span className="quiz-context-lesson">{data.lessonTitle}</span>
           </p>
           {data.questions.map((question, index) => (
             <fieldset key={question.id} className="quiz-question">
-              <legend>
-                {index + 1}. {question.prompt}
+              <legend className="quiz-question-prompt">
+                <span className="quiz-question-number">{index + 1}</span>
+                {question.prompt}
               </legend>
               {question.type === 'multiple_choice' ? (
-                <div className="quiz-options">
+                <div className="quiz-options" role="radiogroup" aria-label={question.prompt}>
                   {parseOptions(question.options_json).map((option, optionIndex) => (
                     <label key={optionIndex} className="quiz-option">
                       <input
@@ -132,7 +138,7 @@ export function QuizPage() {
                         onChange={() => setAnswer(question.id, String(optionIndex))}
                         required
                       />
-                      {option}
+                      <span className="quiz-option-text">{option}</span>
                     </label>
                   ))}
                 </div>
@@ -142,6 +148,7 @@ export function QuizPage() {
                   className="quiz-text-input"
                   value={answers[question.id] ?? ''}
                   onChange={(event) => setAnswer(question.id, event.target.value)}
+                  placeholder="Type your answer"
                   required
                 />
               )}
@@ -152,27 +159,38 @@ export function QuizPage() {
               {submitError}
             </p>
           ) : null}
-          <button type="submit" disabled={submitting}>
+          <Button type="submit" variant="primary" disabled={submitting}>
             {submitting ? 'Submitting…' : 'Submit quiz'}
-          </button>
+          </Button>
         </form>
       ) : null}
       {result ? (
         <div className="quiz-results">
-          <h2>
-            Score: {result.correct_count}/{result.total_count} ({result.score_percent}%)
-          </h2>
+          <div
+            className={`quiz-score-card${
+              result.score_percent >= 70 ? ' quiz-score-card-pass' : ' quiz-score-card-fail'
+            }`}
+          >
+            <p className="quiz-score-label">Your score</p>
+            <p className="quiz-score-value">{result.score_percent}%</p>
+            <p className="quiz-score-detail">
+              {result.correct_count} of {result.total_count} correct
+            </p>
+          </div>
+          <h2 className="section-heading">Question review</h2>
           <ul className="quiz-results-list">
             {result.results.map((item) => {
               const question = data?.questions.find((q) => q.id === item.question_id)
               return (
                 <li
                   key={item.question_id}
-                  className={item.correct ? 'result-correct' : 'result-wrong'}
+                  className={`quiz-result-item ${item.correct ? 'result-correct' : 'result-wrong'}`}
                 >
-                  <strong>{item.correct ? 'Correct' : 'Incorrect'}</strong>
+                  <span className={`result-badge ${item.correct ? 'result-badge-correct' : 'result-badge-wrong'}`}>
+                    {item.correct ? 'Correct' : 'Incorrect'}
+                  </span>
                   {question ? <p className="result-prompt">{question.prompt}</p> : null}
-                  {item.explanation ? <p>{item.explanation}</p> : null}
+                  {item.explanation ? <p className="result-explanation">{item.explanation}</p> : null}
                   {!item.correct ? (
                     <p className="result-answer">Expected: {item.correct_answer}</p>
                   ) : null}
@@ -190,14 +208,10 @@ export function QuizPage() {
               )
             })}
           </ul>
-          <p className="quiz-results-actions">
-            <Link className="btn-link" to={`/lessons/${result.lesson_id}`}>
-              Back to lesson
-            </Link>
-            <Link className="btn-link" to="/weak-areas">
-              View weak areas
-            </Link>
-          </p>
+          <div className="quiz-results-actions">
+            <ButtonLink to={`/lessons/${result.lesson_id}`}>Back to lesson</ButtonLink>
+            <ButtonLink to="/weak-areas">View weak areas</ButtonLink>
+          </div>
         </div>
       ) : null}
     </Layout>

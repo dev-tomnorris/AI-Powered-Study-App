@@ -11,6 +11,7 @@ import {
   optionsFromLines,
 } from '../api/client'
 import type { GeneratedDraft } from '../api/types'
+import { Button } from '../components/Button'
 import { Layout } from '../components/Layout'
 import { FormField } from '../components/ContentForm'
 import { StatusMessage } from '../components/StatusMessage'
@@ -98,202 +99,122 @@ export function GenerateContentPage() {
   }
 
   return (
-    <Layout title="Generate content" backTo={{ label: 'All topics', path: '/' }}>
-      <p className="page-description">
-        Describe a topic focus. Ollama will draft one lesson with flashcards and quiz questions.
-        Review and edit before saving — nothing is written until you confirm.
-      </p>
+    <Layout wide title="Generate content" backTo={{ label: 'All topics', path: '/' }}>
+      <div className="page-hero generate-intro">
+        <p className="page-hero-text">
+          Describe a topic focus. Ollama will draft one lesson with flashcards and quiz questions.
+          Review and edit before saving — nothing is written until you confirm.
+        </p>
+      </div>
 
       <form className="content-form" onSubmit={handleGenerate}>
-        <FormField label="Topic focus">
-          <input
-            required
-            placeholder="e.g. Python list comprehensions"
-            value={topicFocus}
-            onChange={(event) => setTopicFocus(event.target.value)}
-          />
-        </FormField>
-        <button type="submit" disabled={generating || !topicFocus.trim()}>
+        <h3 className="content-form-title">Generate draft</h3>
+        <fieldset className="content-form-fields" disabled={generating}>
+          <FormField label="Topic focus">
+            <input
+              required
+              placeholder="e.g. Python list comprehensions"
+              value={topicFocus}
+              onChange={(event) => setTopicFocus(event.target.value)}
+            />
+          </FormField>
+        </fieldset>
+        <Button type="submit" variant="primary" disabled={generating || !topicFocus.trim()}>
           {generating ? 'Generating…' : 'Generate draft'}
-        </button>
+        </Button>
       </form>
 
       {error ? <StatusMessage variant="error" message={error} /> : null}
-      {saveMessage ? <p className="session-stats">{saveMessage}</p> : null}
+      {saveMessage ? <p className="generate-save-message">{saveMessage}</p> : null}
 
       {draft && lesson ? (
-        <section className="section generate-preview">
-          <h2>Preview draft</h2>
-          <FormField label="Topic title">
-            <input
-              value={draft.title}
-              onChange={(e) =>
-                updateDraft((d) => ({ ...d, title: e.target.value }))
-              }
-            />
-          </FormField>
-          <FormField label="Topic description">
-            <textarea
-              rows={2}
-              value={draft.description}
-              onChange={(e) =>
-                updateDraft((d) => ({ ...d, description: e.target.value }))
-              }
-            />
-          </FormField>
-          <FormField label="Lesson title">
-            <input
-              value={lesson.title}
-              onChange={(e) =>
-                updateDraft((d) => ({
-                  ...d,
-                  lessons: [{ ...d.lessons[0], title: e.target.value }],
-                }))
-              }
-            />
-          </FormField>
-          <FormField label="Lesson body (markdown)">
-            <textarea
-              rows={6}
-              value={lesson.body_markdown}
-              onChange={(e) =>
-                updateDraft((d) => ({
-                  ...d,
-                  lessons: [{ ...d.lessons[0], body_markdown: e.target.value }],
-                }))
-              }
-            />
-          </FormField>
+        <section className="section section-admin generate-preview">
+          <h2 className="section-heading">Preview draft</h2>
+          <div className="generate-preview-panel">
+            <FormField label="Topic title">
+              <input
+                value={draft.title}
+                onChange={(e) =>
+                  updateDraft((d) => ({ ...d, title: e.target.value }))
+                }
+              />
+            </FormField>
+            <FormField label="Topic description">
+              <textarea
+                rows={2}
+                value={draft.description}
+                onChange={(e) =>
+                  updateDraft((d) => ({ ...d, description: e.target.value }))
+                }
+              />
+            </FormField>
+            <FormField label="Lesson title">
+              <input
+                value={lesson.title}
+                onChange={(e) =>
+                  updateDraft((d) => ({
+                    ...d,
+                    lessons: [{ ...d.lessons[0], title: e.target.value }],
+                  }))
+                }
+              />
+            </FormField>
+            <FormField label="Lesson body (markdown)">
+              <textarea
+                rows={6}
+                className="generate-lesson-body"
+                value={lesson.body_markdown}
+                onChange={(e) =>
+                  updateDraft((d) => ({
+                    ...d,
+                    lessons: [{ ...d.lessons[0], body_markdown: e.target.value }],
+                  }))
+                }
+              />
+            </FormField>
 
-          <h3>Flashcards ({lesson.flashcards.length})</h3>
-          <div className="generate-table-wrap">
-            <table className="generate-table">
-              <thead>
-                <tr>
-                  <th>Front</th>
-                  <th>Back</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lesson.flashcards.map((card, index) => (
-                  <tr key={index}>
-                    <td>
-                      <input
-                        value={card.front}
-                        onChange={(e) =>
-                          updateDraft((d) => {
-                            const cards = [...d.lessons[0].flashcards]
-                            cards[index] = { ...cards[index], front: e.target.value }
-                            return {
-                              ...d,
-                              lessons: [{ ...d.lessons[0], flashcards: cards }],
-                            }
-                          })
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        value={card.back}
-                        onChange={(e) =>
-                          updateDraft((d) => {
-                            const cards = [...d.lessons[0].flashcards]
-                            cards[index] = { ...cards[index], back: e.target.value }
-                            return {
-                              ...d,
-                              lessons: [{ ...d.lessons[0], flashcards: cards }],
-                            }
-                          })
-                        }
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {lesson.quizzes.map((quiz, quizIndex) => (
-            <div key={quizIndex} className="manage-group">
-              <FormField label="Quiz title">
-                <input
-                  value={quiz.title}
-                  onChange={(e) =>
-                    updateDraft((d) => {
-                      const quizzes = [...d.lessons[0].quizzes]
-                      quizzes[quizIndex] = { ...quizzes[quizIndex], title: e.target.value }
-                      return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
-                    })
-                  }
-                />
-              </FormField>
-              <h3>Quiz questions ({quiz.questions.length})</h3>
+            <div className="generate-section">
+              <h3 className="generate-section-heading">
+                Flashcards
+                <span className="section-count">{lesson.flashcards.length}</span>
+              </h3>
               <div className="generate-table-wrap">
                 <table className="generate-table">
                   <thead>
                     <tr>
-                      <th>Type</th>
-                      <th>Prompt</th>
-                      <th>Options / answer</th>
-                      <th>Correct</th>
+                      <th>Front</th>
+                      <th>Back</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {quiz.questions.map((question, questionIndex) => (
-                      <tr key={questionIndex}>
-                        <td>{question.type}</td>
+                    {lesson.flashcards.map((card, index) => (
+                      <tr key={index}>
                         <td>
                           <input
-                            value={question.prompt}
+                            value={card.front}
                             onChange={(e) =>
                               updateDraft((d) => {
-                                const quizzes = [...d.lessons[0].quizzes]
-                                const questions = [...quizzes[quizIndex].questions]
-                                questions[questionIndex] = {
-                                  ...questions[questionIndex],
-                                  prompt: e.target.value,
+                                const cards = [...d.lessons[0].flashcards]
+                                cards[index] = { ...cards[index], front: e.target.value }
+                                return {
+                                  ...d,
+                                  lessons: [{ ...d.lessons[0], flashcards: cards }],
                                 }
-                                quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
-                                return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
                               })
                             }
                           />
                         </td>
                         <td>
-                          {question.type === 'multiple_choice' ? (
-                            <textarea
-                              rows={2}
-                              value={formatOptionsForEdit(question.options_json)}
-                              onChange={(e) =>
-                                updateDraft((d) => {
-                                  const quizzes = [...d.lessons[0].quizzes]
-                                  const questions = [...quizzes[quizIndex].questions]
-                                  questions[questionIndex] = {
-                                    ...questions[questionIndex],
-                                    options_json: optionsFromLines(e.target.value),
-                                  }
-                                  quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
-                                  return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
-                                })
-                              }
-                            />
-                          ) : (
-                            <span className="table-muted">Short answer</span>
-                          )}
-                        </td>
-                        <td>
                           <input
-                            value={question.correct_answer}
+                            value={card.back}
                             onChange={(e) =>
                               updateDraft((d) => {
-                                const quizzes = [...d.lessons[0].quizzes]
-                                const questions = [...quizzes[quizIndex].questions]
-                                questions[questionIndex] = {
-                                  ...questions[questionIndex],
-                                  correct_answer: e.target.value,
+                                const cards = [...d.lessons[0].flashcards]
+                                cards[index] = { ...cards[index], back: e.target.value }
+                                return {
+                                  ...d,
+                                  lessons: [{ ...d.lessons[0], flashcards: cards }],
                                 }
-                                quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
-                                return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
                               })
                             }
                           />
@@ -304,22 +225,120 @@ export function GenerateContentPage() {
                 </table>
               </div>
             </div>
-          ))}
 
-          <div className="generate-actions">
-            <button type="button" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : 'Save to library'}
-            </button>
-            <button
-              type="button"
-              className="study-exit"
-              onClick={() => {
-                setDraft(null)
-                setError(null)
-              }}
-            >
-              Discard draft
-            </button>
+            {lesson.quizzes.map((quiz, quizIndex) => (
+              <div key={quizIndex} className="generate-section manage-group">
+                <FormField label="Quiz title">
+                  <input
+                    value={quiz.title}
+                    onChange={(e) =>
+                      updateDraft((d) => {
+                        const quizzes = [...d.lessons[0].quizzes]
+                        quizzes[quizIndex] = { ...quizzes[quizIndex], title: e.target.value }
+                        return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
+                      })
+                    }
+                  />
+                </FormField>
+                <h3 className="generate-section-heading">
+                  Quiz questions
+                  <span className="section-count">{quiz.questions.length}</span>
+                </h3>
+                <div className="generate-table-wrap">
+                  <table className="generate-table generate-table-wide">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Prompt</th>
+                        <th>Options / answer</th>
+                        <th>Correct</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quiz.questions.map((question, questionIndex) => (
+                        <tr key={questionIndex}>
+                          <td>
+                            <span className="table-muted">{question.type}</span>
+                          </td>
+                          <td>
+                            <input
+                              value={question.prompt}
+                              onChange={(e) =>
+                                updateDraft((d) => {
+                                  const quizzes = [...d.lessons[0].quizzes]
+                                  const questions = [...quizzes[quizIndex].questions]
+                                  questions[questionIndex] = {
+                                    ...questions[questionIndex],
+                                    prompt: e.target.value,
+                                  }
+                                  quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                  return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
+                                })
+                              }
+                            />
+                          </td>
+                          <td>
+                            {question.type === 'multiple_choice' ? (
+                              <textarea
+                                rows={2}
+                                value={formatOptionsForEdit(question.options_json)}
+                                onChange={(e) =>
+                                  updateDraft((d) => {
+                                    const quizzes = [...d.lessons[0].quizzes]
+                                    const questions = [...quizzes[quizIndex].questions]
+                                    questions[questionIndex] = {
+                                      ...questions[questionIndex],
+                                      options_json: optionsFromLines(e.target.value),
+                                    }
+                                    quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                    return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
+                                  })
+                                }
+                              />
+                            ) : (
+                              <span className="table-muted">Short answer</span>
+                            )}
+                          </td>
+                          <td>
+                            <input
+                              value={question.correct_answer}
+                              onChange={(e) =>
+                                updateDraft((d) => {
+                                  const quizzes = [...d.lessons[0].quizzes]
+                                  const questions = [...quizzes[quizIndex].questions]
+                                  questions[questionIndex] = {
+                                    ...questions[questionIndex],
+                                    correct_answer: e.target.value,
+                                  }
+                                  quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                  return { ...d, lessons: [{ ...d.lessons[0], quizzes }] }
+                                })
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+
+            <div className="generate-actions">
+              <Button type="button" variant="primary" onClick={handleSave} disabled={saving}>
+                {saving ? 'Saving…' : 'Save to library'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setDraft(null)
+                  setError(null)
+                }}
+              >
+                Discard draft
+              </Button>
+            </div>
           </div>
         </section>
       ) : null}

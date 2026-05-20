@@ -5,7 +5,20 @@ Local study app for programming, languages, and engineering concepts: **topics �
 Monorepo layout:
 
 - `backend/` — FastAPI API
-- `frontend/` — React + TypeScript (Vite)
+- `frontend/` — React + TypeScript (Vite), polished vanilla-CSS UI (design tokens, global nav, responsive layout)
+
+## Frontend UI
+
+The study UI uses **vanilla CSS** with token-based theming in `frontend/src/index.css` and component styles in `frontend/src/App.css` (no Tailwind/component library). Highlights:
+
+- **Global nav** — Topics, Weak areas, and Generate on every page; skip-to-content link for keyboard users
+- **Browse flow** — Topic/lesson cards, lesson content panel (plain markdown in `<pre>`), study-mode links
+- **Study flow** — Flashcard flip animation, quiz option cards, weak-area review list
+- **Admin flow** — Wider layout (`48rem`) on edit and generate routes; scrollable preview tables on small screens
+- **Theming** — Teal accent, system font stack, light/dark via `prefers-color-scheme`, `prefers-reduced-motion` support
+- **Branding** — Custom favicon at `frontend/public/favicon.svg`
+
+Run `npm run build` and `npm run lint` in `frontend/` after UI changes. There are no automated frontend visual tests yet.
 
 ## Prerequisites
 
@@ -186,6 +199,20 @@ Use this checklist after setup (two terminals: API + frontend). Mark each item p
 - [ ] `ollama serve` (or desktop app) — **Explain** returns text; repeat request may be cached
 - [ ] **Generate** returns a draft within caps (1 lesson, 5 cards, 5 questions)
 
+### UI polish (manual — browser at 320px+ width recommended)
+
+- [ ] **Favicon & title** — tab shows AI Study App icon (teal book), not Vite default
+- [ ] **Global nav** — Topics / Weak areas / Generate links work; active route is highlighted
+- [ ] **Skip link** — Tab to “Skip to content” jumps focus to main page content
+- [ ] **Focus rings** — Tab through links, buttons, and form fields; `:focus-visible` outline is visible
+- [ ] **Topics → lesson browse** — Hero intro, topic cards, lesson panel, study links render without horizontal overflow
+- [ ] **Flashcard study** — Progress bar updates; card flips; Know/Again buttons work; session complete screen shows score
+- [ ] **Quiz** — MCQ options show hover/selected state; results show score card and correct/incorrect badges
+- [ ] **Weak areas** — Review cards use warm warning styling (not harsh red); Review lesson link works
+- [ ] **Edit content** (`/lessons/:id/edit`) — Manage list rows separate content from Delete; forms match add-topic styling
+- [ ] **Generate** (`/generate`) — Preview tables scroll horizontally on narrow viewports; Save / Discard actions work
+- [ ] **Dark mode** — Spot-check light and dark system themes for readable contrast
+
 ## Troubleshooting
 
 | Issue | What to try |
@@ -220,3 +247,4 @@ Use this checklist after setup (two terminals: API + frontend). Mark each item p
 - **Phase 8 (done):** Ollama explanations with caching and rate limits
 - **Phase 9 (done):** AI batch content generation with preview-before-save
 - **Phase 10 (done):** pytest suite (mocked AI), README test plan and troubleshooting
+- **UI polish (done):** Token-based design system, global nav, browse/study/admin route styling, responsive and a11y pass, custom favicon

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { getTopics } from '../api/client'
+import { CardLink } from '../components/Card'
 import { Layout } from '../components/Layout'
 import { NewTopicForm } from '../components/NewTopicForm'
 import { StatusMessage } from '../components/StatusMessage'
@@ -12,14 +12,12 @@ export function TopicsPage() {
 
   return (
     <Layout title="Topics">
-      <p className="page-actions">
-        <Link className="btn-link" to="/generate">
-          Generate content (AI)
-        </Link>
-        <Link className="btn-link" to="/weak-areas">
-          Weak areas dashboard
-        </Link>
-      </p>
+      <div className="page-hero">
+        <p className="page-hero-text">
+          Browse your study library by topic. Open a lesson to read content, review flashcards,
+          and take quizzes.
+        </p>
+      </div>
       {state.status === 'loading' ? <StatusMessage variant="loading" /> : null}
       {state.status === 'error' ? (
         <StatusMessage variant="error" message={state.message} />
@@ -28,20 +26,24 @@ export function TopicsPage() {
         <StatusMessage variant="empty" message="No topics yet. Start the API to load seed data." />
       ) : null}
       {state.status === 'success' && state.data.length > 0 ? (
-        <ul className="card-list">
-          {state.data.map((topic) => (
-            <li key={topic.id}>
-              <Link className="card-link" to={`/topics/${topic.id}`}>
-                <span className="card-title">{topic.title}</span>
-                {topic.description ? (
-                  <span className="card-meta">{topic.description}</span>
-                ) : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <section className="section section-browse">
+          <h2 className="section-heading">Your library</h2>
+          <ul className="card-list">
+            {state.data.map((topic) => (
+              <li key={topic.id}>
+                <CardLink to={`/topics/${topic.id}`}>
+                  <span className="card-title">{topic.title}</span>
+                  {topic.description ? (
+                    <span className="card-meta">{topic.description}</span>
+                  ) : null}
+                </CardLink>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
-      <section className="section">
+      <section className="section section-form">
+        <h2 className="section-heading">Add a topic</h2>
         <NewTopicForm onCreated={() => setReloadKey((value) => value + 1)} />
       </section>
     </Layout>

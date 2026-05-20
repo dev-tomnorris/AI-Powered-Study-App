@@ -8,6 +8,7 @@ import {
 } from '../api/client'
 import type { FlashcardSessionStats } from '../api/types'
 import type { Flashcard, Lesson, Quiz, Topic } from '../api/types'
+import { ButtonLink } from '../components/Button'
 import { Layout } from '../components/Layout'
 import { StatusMessage } from '../components/StatusMessage'
 import { useAsync } from '../hooks/useAsync'
@@ -60,12 +61,12 @@ export function LessonPage() {
       ) : null}
       {data ? (
         <>
-          <p className="page-actions">
-            <Link className="btn-link" to={`/lessons/${id}/edit`}>
-              Edit flashcards &amp; quizzes
-            </Link>
-          </p>
-          <article className="lesson-body">
+          <div className="page-actions">
+            <ButtonLink to={`/lessons/${id}/edit`}>Edit flashcards &amp; quizzes</ButtonLink>
+          </div>
+
+          <article className="lesson-panel">
+            <h2 className="section-heading">Lesson content</h2>
             <pre className="lesson-markdown">{data.lesson.body_markdown}</pre>
           </article>
 
@@ -76,65 +77,81 @@ export function LessonPage() {
             </p>
           ) : null}
 
-          <section className="section">
-            <h2>Study modes</h2>
+          <section className="section section-browse">
+            <h2 className="section-heading">Study modes</h2>
             <ul className="study-links">
               <li>
                 {data.flashcards.length > 0 ? (
                   <Link className="study-link" to={`/lessons/${id}/flashcards/study`}>
-                    Study flashcards ({data.flashcards.length})
+                    <span className="study-link-label">Flashcards</span>
+                    <span className="study-link-meta">{data.flashcards.length} cards</span>
                   </Link>
                 ) : (
                   <span className="study-link study-link-disabled" aria-disabled="true">
-                    Study flashcards (add cards first)
+                    <span className="study-link-label">Flashcards</span>
+                    <span className="study-link-meta">Add cards first</span>
                   </span>
                 )}
               </li>
               <li>
                 {data.quizzes.length > 0 ? (
-                  <span className="study-link-group">
+                  <div className="study-link-group">
                     {data.quizzes.map((quiz) => (
                       <Link
                         key={quiz.id}
                         className="study-link"
                         to={`/lessons/${id}/quizzes/${quiz.id}`}
                       >
-                        {quiz.title}
+                        <span className="study-link-label">{quiz.title}</span>
+                        <span className="study-link-meta">Take quiz</span>
                       </Link>
                     ))}
-                  </span>
+                  </div>
                 ) : (
                   <span className="study-link study-link-disabled" aria-disabled="true">
-                    Quiz (add a quiz first)
+                    <span className="study-link-label">Quiz</span>
+                    <span className="study-link-meta">Add a quiz first</span>
                   </span>
                 )}
               </li>
             </ul>
           </section>
 
-          <section className="section">
-            <h2>Flashcards</h2>
+          <section className="section section-browse">
+            <h2 className="section-heading">
+              Flashcards
+              {data.flashcards.length > 0 ? (
+                <span className="section-count">{data.flashcards.length}</span>
+              ) : null}
+            </h2>
             {data.flashcards.length === 0 ? (
               <StatusMessage variant="empty" message="No flashcards for this lesson." />
             ) : (
-              <ul className="preview-list">
+              <ul className="browse-preview-list">
                 {data.flashcards.map((card) => (
-                  <li key={card.id}>
-                    <strong>{card.front}</strong>
+                  <li key={card.id} className="browse-preview-item">
+                    <span className="browse-preview-label">{card.front}</span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
 
-          <section className="section">
-            <h2>Quizzes</h2>
+          <section className="section section-browse">
+            <h2 className="section-heading">
+              Quizzes
+              {data.quizzes.length > 0 ? (
+                <span className="section-count">{data.quizzes.length}</span>
+              ) : null}
+            </h2>
             {data.quizzes.length === 0 ? (
               <StatusMessage variant="empty" message="No quizzes for this lesson." />
             ) : (
-              <ul className="preview-list">
+              <ul className="browse-preview-list">
                 {data.quizzes.map((quiz) => (
-                  <li key={quiz.id}>{quiz.title}</li>
+                  <li key={quiz.id} className="browse-preview-item">
+                    <span className="browse-preview-label">{quiz.title}</span>
+                  </li>
                 ))}
               </ul>
             )}

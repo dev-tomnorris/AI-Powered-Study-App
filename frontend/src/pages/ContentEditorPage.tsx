@@ -15,6 +15,7 @@ import {
   optionsFromLines,
 } from '../api/client'
 import type { Flashcard, Quiz, QuizQuestion, QuizQuestionType } from '../api/types'
+import { Button } from '../components/Button'
 import { ContentForm, FormField } from '../components/ContentForm'
 import { Layout } from '../components/Layout'
 import { StatusMessage } from '../components/StatusMessage'
@@ -67,6 +68,7 @@ export function ContentEditorPage() {
 
   return (
     <Layout
+      wide
       title={data ? `Edit: ${data.lessonTitle}` : 'Edit content'}
       backTo={
         data
@@ -80,70 +82,99 @@ export function ContentEditorPage() {
       ) : null}
       {data ? (
         <>
-          <p className="page-description">
+          <p className="editor-context">
             Topic: <Link to={`/topics/${data.topicId}`}>{data.topicTitle}</Link>
           </p>
 
-          <section className="section">
+          <section className="section section-admin">
+            <h2 className="section-heading">
+              Flashcards
+              {data.flashcards.length > 0 ? (
+                <span className="section-count">{data.flashcards.length}</span>
+              ) : null}
+            </h2>
             <AddFlashcardForm lessonId={id} onSaved={reload} />
-            <ul className="manage-list">
-              {data.flashcards.map((card) => (
-                <li key={card.id}>
-                  <span>
-                    <strong>{card.front}</strong> → {card.back}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn-danger"
-                    onClick={async () => {
-                      await deleteFlashcard(card.id)
-                      reload()
-                    }}
-                  >
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {data.flashcards.length === 0 ? (
+              <StatusMessage variant="empty" message="No flashcards yet. Add one above." />
+            ) : (
+              <ul className="manage-list">
+                {data.flashcards.map((card) => (
+                  <li key={card.id} className="manage-item">
+                    <div className="manage-item-content">
+                      <span className="manage-item-front">{card.front}</span>
+                      <span className="manage-item-back">{card.back}</span>
+                    </div>
+                    <div className="manage-item-actions">
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={async () => {
+                          await deleteFlashcard(card.id)
+                          reload()
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
-          <section className="section">
+          <section className="section section-admin">
+            <h2 className="section-heading">
+              Quizzes
+              {data.quizzes.length > 0 ? (
+                <span className="section-count">{data.quizzes.length}</span>
+              ) : null}
+            </h2>
             <AddQuizForm lessonId={id} onSaved={reload} />
+            {data.quizzes.length === 0 ? (
+              <StatusMessage variant="empty" message="No quizzes yet. Create one above." />
+            ) : null}
             {data.quizzes.map((quiz) => (
               <div key={quiz.id} className="manage-group">
                 <div className="manage-group-header">
-                  <h3>{quiz.title}</h3>
-                  <button
+                  <h3 className="manage-group-title">{quiz.title}</h3>
+                  <Button
                     type="button"
-                    className="btn-danger"
+                    variant="danger"
                     onClick={async () => {
                       await deleteQuiz(quiz.id)
                       reload()
                     }}
                   >
                     Delete quiz
-                  </button>
+                  </Button>
                 </div>
                 <AddQuizQuestionForm quizId={quiz.id} onSaved={reload} />
-                <ul className="manage-list">
-                  {(data.questionsByQuiz[quiz.id] ?? []).map((question) => (
-                    <li key={question.id}>
-                      <span>
-                        [{question.type}] {question.prompt}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        onClick={async () => {
-                          await deleteQuizQuestion(question.id)
-                          reload()
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {(data.questionsByQuiz[quiz.id] ?? []).length === 0 ? (
+                  <StatusMessage variant="empty" message="No questions in this quiz yet." />
+                ) : (
+                  <ul className="manage-list">
+                    {(data.questionsByQuiz[quiz.id] ?? []).map((question) => (
+                      <li key={question.id} className="manage-item">
+                        <div className="manage-item-content">
+                          <span className="manage-item-type">{formatQuestionType(question.type)}</span>
+                          <span className="manage-item-front">{question.prompt}</span>
+                        </div>
+                        <div className="manage-item-actions">
+                          <Button
+                            type="button"
+                            variant="danger"
+                            onClick={async () => {
+                              await deleteQuizQuestion(question.id)
+                              reload()
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </section>
@@ -151,6 +182,10 @@ export function ContentEditorPage() {
       ) : null}
     </Layout>
   )
+}
+
+function formatQuestionType(type: QuizQuestionType): string {
+  return type === 'multiple_choice' ? 'Multiple choice' : 'Short answer'
 }
 
 function AddFlashcardForm({

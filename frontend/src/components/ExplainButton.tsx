@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError, requestExplanation } from '../api/client'
 import type { ExplainContextType } from '../api/types'
+import { Button } from './Button'
 
 interface ExplainButtonProps {
   lessonId: number
@@ -56,9 +57,9 @@ export function ExplainButton({
 
   return (
     <div className="explain-block">
-      <button type="button" className="btn-explain" onClick={handleExplain} disabled={loading}>
+      <Button variant="explain" onClick={handleExplain} disabled={loading}>
         {loading ? 'Explaining…' : 'Explain'}
-      </button>
+      </Button>
       {error ? (
         <p className="explain-error" role="alert">
           {error}

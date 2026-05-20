@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { Button } from './Button'
 
 interface ContentFormProps {
   title: string
@@ -35,15 +36,17 @@ export function ContentForm({
   return (
     <form className="content-form" onSubmit={handleSubmit}>
       <h3 className="content-form-title">{title}</h3>
-      {children}
+      <fieldset className="content-form-fields" disabled={submitting}>
+        {children}
+      </fieldset>
       {error ? (
         <p className="form-error" role="alert">
           {error}
         </p>
       ) : null}
-      <button type="submit" disabled={submitting}>
+      <Button type="submit" variant="primary" disabled={submitting}>
         {submitting ? 'Saving…' : submitLabel}
-      </button>
+      </Button>
     </form>
   )
 }
@@ -56,7 +59,7 @@ interface FieldProps {
 export function FormField({ label, children }: FieldProps) {
   return (
     <label className="form-field">
-      <span>{label}</span>
+      <span className="form-field-label">{label}</span>
       {children}
     </label>
   )

@@ -5,7 +5,12 @@ interface StatusMessageProps {
 
 export function StatusMessage({ variant, message }: StatusMessageProps) {
   if (variant === 'loading') {
-    return <p className="status status-loading">Loading…</p>
+    return (
+      <div className="status status-loading" role="status" aria-live="polite">
+        <span className="status-spinner" aria-hidden="true" />
+        <span>{message ?? 'Loading…'}</span>
+      </div>
+    )
   }
 
   if (variant === 'error') {
@@ -16,5 +21,7 @@ export function StatusMessage({ variant, message }: StatusMessageProps) {
     )
   }
 
-  return <p className="status status-empty">{message ?? 'Nothing here yet.'}</p>
+  return (
+    <p className="status status-empty">{message ?? 'Nothing here yet.'}</p>
+  )
 }

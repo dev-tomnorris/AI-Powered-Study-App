@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   getLesson,
   getLessonFlashcards,
@@ -7,6 +7,7 @@ import {
   submitFlashcardAttempt,
 } from '../api/client'
 import type { Flashcard } from '../api/types'
+import { Button, ButtonLink } from '../components/Button'
 import { ExplainButton } from '../components/ExplainButton'
 import { Layout } from '../components/Layout'
 import { StatusMessage } from '../components/StatusMessage'
@@ -56,6 +57,8 @@ export function FlashcardStudyPage() {
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const currentCard = data?.flashcards[index]
+  const totalCards = data?.flashcards.length ?? 0
+  const progressPercent = totalCards > 0 ? Math.round(((index + 1) / totalCards) * 100) : 0
 
   async function grade(correct: boolean) {
     if (!currentCard) return
@@ -99,33 +102,62 @@ export function FlashcardStudyPage() {
       ) : null}
       {data && data.flashcards.length > 0 && complete ? (
         <div className="study-complete">
-          <h2>Session complete</h2>
-          <p>
-            You got <strong>{sessionCorrect}</strong> of <strong>{sessionTotal}</strong>{' '}
-            correct.
+          <div className="study-complete-score" aria-label="Session score">
+            <span className="study-complete-value">{sessionCorrect}</span>
+            <span className="study-complete-divider">/</span>
+            <span className="study-complete-total">{sessionTotal}</span>
+          </div>
+          <h2 className="study-complete-heading">Session complete</h2>
+          <p className="study-complete-summary">
+            You got <strong>{sessionCorrect}</strong> of <strong>{sessionTotal}</strong> correct.
           </p>
-          <Link className="btn-link" to={`/lessons/${id}`}>
-            Back to lesson
-          </Link>
+          <ButtonLink to={`/lessons/${id}`}>Back to lesson</ButtonLink>
         </div>
       ) : null}
       {data && data.flashcards.length > 0 && !complete && currentCard ? (
         <div className="flashcard-study">
-          <p className="study-progress">
-            Card {index + 1} of {data.flashcards.length}
-          </p>
-          <button
-            type="button"
-            className={`flashcard ${flipped ? 'flashcard-flipped' : ''}`}
-            onClick={() => setFlipped((value) => !value)}
-            disabled={submitting}
-          >
-            <span className="flashcard-face flashcard-front">{currentCard.front}</span>
-            <span className="flashcard-face flashcard-back">{currentCard.back}</span>
-          </button>
-          <p className="study-hint">Tap the card to flip</p>
+          <div className="study-progress-wrap">
+            <div
+              className="study-progress-bar"
+              role="progressbar"
+              aria-valuenow={index + 1}
+              aria-valuemin={1}
+              aria-valuemax={totalCards}
+              aria-label={`Card ${index + 1} of ${totalCards}`}
+            >
+              <div
+                className="study-progress-fill"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <p className="study-progress">
+              Card {index + 1} of {totalCards}
+            </p>
+          </div>
+          <div className="flashcard-scene">
+            <button
+              type="button"
+              className={`flashcard ${flipped ? 'flashcard-flipped' : ''}`}
+              onClick={() => setFlipped((value) => !value)}
+              disabled={submitting}
+              aria-pressed={flipped}
+              aria-label={flipped ? 'Show question' : 'Show answer'}
+            >
+              <span className="flashcard-inner">
+                <span className="flashcard-face flashcard-front">
+                  <span className="flashcard-side-label">Question</span>
+                  {currentCard.front}
+                </span>
+                <span className="flashcard-face flashcard-back">
+                  <span className="flashcard-side-label">Answer</span>
+                  {currentCard.back}
+                </span>
+              </span>
+            </button>
+          </div>
+          <p className="study-hint">{flipped ? 'Tap to see question' : 'Tap the card to flip'}</p>
           {flipped ? (
-            <>
+            <div className="flashcard-graded">
               <ExplainButton
                 lessonId={id}
                 contextType="flashcard"
@@ -133,32 +165,28 @@ export function FlashcardStudyPage() {
                 correctAnswer={currentCard.back}
               />
               <div className="study-actions">
-                <button type="button" disabled={submitting} onClick={() => grade(true)}>
-                  Know
-                </button>
-                <button
-                  type="button"
-                  className="btn-danger"
+                <Button
+                  variant="primary"
+                  className="study-action-know"
                   disabled={submitting}
-                  onClick={() => grade(false)}
+                  onClick={() => grade(true)}
                 >
+                  Know
+                </Button>
+                <Button variant="danger" disabled={submitting} onClick={() => grade(false)}>
                   Again
-                </button>
+                </Button>
               </div>
-            </>
+            </div>
           ) : null}
           {submitError ? (
             <p className="form-error" role="alert">
               {submitError}
             </p>
           ) : null}
-          <button
-            type="button"
-            className="study-exit"
-            onClick={() => navigate(`/lessons/${id}`)}
-          >
+          <Button variant="ghost" className="study-exit" onClick={() => navigate(`/lessons/${id}`)}>
             End session
-          </button>
+          </Button>
         </div>
       ) : null}
     </Layout>
