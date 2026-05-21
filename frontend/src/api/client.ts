@@ -17,6 +17,8 @@ import type {
   ExplainResponse,
   GenerateContentInput,
   GenerateContentResponse,
+  GenerateFromMarkdownInput,
+  GenerateFromMarkdownResponse,
   WeakAreaItem,
 } from './types'
 
@@ -99,6 +101,10 @@ export function createTopic(payload: TopicInput): Promise<Topic> {
   return request<Topic>('/topics', { method: 'POST', ...jsonBody(payload) })
 }
 
+export function deleteTopic(topicId: number): Promise<void> {
+  return request<void>(`/topics/${topicId}`, { method: 'DELETE' })
+}
+
 export function createLesson(topicId: number, payload: LessonInput): Promise<Lesson> {
   return request<Lesson>(`/topics/${topicId}/lessons`, {
     method: 'POST',
@@ -169,6 +175,15 @@ export function generateContent(
   payload: GenerateContentInput,
 ): Promise<GenerateContentResponse> {
   return request<GenerateContentResponse>('/ai/generate-content', {
+    method: 'POST',
+    ...jsonBody(payload),
+  })
+}
+
+export function generateFromMarkdown(
+  payload: GenerateFromMarkdownInput,
+): Promise<GenerateFromMarkdownResponse> {
+  return request<GenerateFromMarkdownResponse>('/ai/generate-from-markdown', {
     method: 'POST',
     ...jsonBody(payload),
   })

@@ -63,6 +63,11 @@ export function LessonPage() {
         <>
           <div className="page-actions">
             <ButtonLink to={`/lessons/${id}/edit`}>Edit flashcards &amp; quizzes</ButtonLink>
+            {data.lesson.body_markdown.trim() ? (
+              <ButtonLink to={`/lessons/${id}/edit#generate-from-notes`} variant="link">
+                Generate flashcards &amp; quiz from these notes
+              </ButtonLink>
+            ) : null}
           </div>
 
           <article className="lesson-panel">

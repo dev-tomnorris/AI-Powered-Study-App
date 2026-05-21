@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { getLessonsByTopic, getTopic } from '../api/client'
+import { useNavigate, useParams } from 'react-router-dom'
+import { deleteTopic, getLessonsByTopic, getTopic } from '../api/client'
 import { CardLink } from '../components/Card'
+import { Button } from '../components/Button'
 import { Layout } from '../components/Layout'
 import { NewLessonForm } from '../components/NewLessonForm'
 import { StatusMessage } from '../components/StatusMessage'
 import { useAsync } from '../hooks/useAsync'
 
 export function TopicDetailPage() {
+  const navigate = useNavigate()
   const { topicId } = useParams<{ topicId: string }>()
   const id = Number(topicId)
   const [reloadKey, setReloadKey] = useState(0)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const topicState = useAsync(
     () => (Number.isFinite(id) ? getTopic(id) : Promise.reject(new Error('Invalid topic id'))),
@@ -35,6 +39,31 @@ export function TopicDetailPage() {
   const topic = topicState.status === 'success' ? topicState.data : null
   const lessons = lessonsState.status === 'success' ? lessonsState.data : []
 
+  async function handleDeleteTopic() {
+    if (!topic || !Number.isFinite(id)) return
+    const lessonNote =
+      lessons.length === 1
+        ? '1 lesson'
+        : lessons.length > 1
+          ? `${lessons.length} lessons`
+          : 'no lessons'
+    const confirmed = window.confirm(
+      `Delete "${topic.title}" and all content (${lessonNote}, flashcards, quizzes)? This cannot be undone.`,
+    )
+    if (!confirmed) return
+
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteTopic(id)
+      navigate('/')
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete topic')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <Layout
       title={topic?.title ?? 'Topic'}
@@ -42,6 +71,14 @@ export function TopicDetailPage() {
     >
       {loading ? <StatusMessage variant="loading" /> : null}
       {error ? <StatusMessage variant="error" message={error} /> : null}
+      {deleteError ? <StatusMessage variant="error" message={deleteError} /> : null}
+      {!loading && !error && topic ? (
+        <div className="page-actions">
+          <Button type="button" variant="danger" disabled={deleting} onClick={handleDeleteTopic}>
+            {deleting ? 'Deleting…' : 'Delete topic'}
+          </Button>
+        </div>
+      ) : null}
       {!loading && !error && topic?.description ? (
         <div className="topic-intro">
           <p className="topic-intro-text">{topic.description}</p>

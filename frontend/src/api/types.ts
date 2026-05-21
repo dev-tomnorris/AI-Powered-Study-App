@@ -162,6 +162,25 @@ export interface GenerateContentResponse {
   draft: GeneratedDraft
 }
 
+export interface GenerateFromMarkdownInput {
+  body_markdown?: string
+  lesson_id?: number
+  title_hint?: string
+}
+
+export interface GeneratedStudyItems {
+  suggested_title: string
+  flashcards: GeneratedFlashcard[]
+  quizzes: GeneratedQuiz[]
+}
+
+export interface GenerateFromMarkdownResponse {
+  draft: GeneratedStudyItems
+  source_markdown: string
+}
+
+export const MAX_MARKDOWN_LENGTH = 12000
+
 export interface WeakAreaItem {
   kind: string
   topic_id: number

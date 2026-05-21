@@ -27,6 +27,24 @@ def test_create_topic_lesson_and_flashcard(client) -> None:
     assert len(list_response.json()) == 1
 
 
+def test_delete_topic_removes_topic_and_lessons(client) -> None:
+    topic_response = client.post(
+        "/api/topics",
+        json={"title": "Temporary", "description": "", "sort_order": 0},
+    )
+    topic_id = topic_response.json()["id"]
+    lesson_response = client.post(
+        f"/api/topics/{topic_id}/lessons",
+        json={"title": "Lesson", "body_markdown": "", "sort_order": 0},
+    )
+    lesson_id = lesson_response.json()["id"]
+
+    delete_response = client.delete(f"/api/topics/{topic_id}")
+    assert delete_response.status_code == 204
+    assert client.get(f"/api/topics/{topic_id}").status_code == 404
+    assert client.get(f"/api/lessons/{lesson_id}").status_code == 404
+
+
 def test_invalid_mcq_question_rejected(client, seeded_lesson: dict[str, int]) -> None:
     response = client.post(
         f"/api/quizzes/{seeded_lesson['quiz_id']}/questions",

@@ -1,12 +1,14 @@
-import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
+  ApiError,
   createFlashcard,
   createQuiz,
   createQuizQuestion,
   deleteFlashcard,
   deleteQuiz,
   deleteQuizQuestion,
+  generateFromMarkdown,
   getLesson,
   getLessonFlashcards,
   getLessonQuizzes,
@@ -14,7 +16,13 @@ import {
   getTopic,
   optionsFromLines,
 } from '../api/client'
-import type { Flashcard, Quiz, QuizQuestion, QuizQuestionType } from '../api/types'
+import type {
+  Flashcard,
+  GeneratedStudyItems,
+  Quiz,
+  QuizQuestion,
+  QuizQuestionType,
+} from '../api/types'
 import { Button } from '../components/Button'
 import { ContentForm, FormField } from '../components/ContentForm'
 import { Layout } from '../components/Layout'
@@ -23,6 +31,7 @@ import { useAsync } from '../hooks/useAsync'
 
 interface EditorData {
   lessonTitle: string
+  lessonBodyMarkdown: string
   topicTitle: string
   topicId: number
   flashcards: Flashcard[]
@@ -42,6 +51,7 @@ async function loadEditor(lessonId: number): Promise<EditorData> {
   )
   return {
     lessonTitle: lesson.title,
+    lessonBodyMarkdown: lesson.body_markdown,
     topicTitle: topic.title,
     topicId: topic.id,
     flashcards,
@@ -52,6 +62,7 @@ async function loadEditor(lessonId: number): Promise<EditorData> {
 
 export function ContentEditorPage() {
   const { lessonId } = useParams<{ lessonId: string }>()
+  const location = useLocation()
   const id = Number(lessonId)
   const [reloadKey, setReloadKey] = useState(0)
   const reload = useCallback(() => setReloadKey((value) => value + 1), [])
@@ -65,6 +76,12 @@ export function ContentEditorPage() {
   )
 
   const data = state.status === 'success' ? state.data : null
+
+  useEffect(() => {
+    if (data && location.hash === '#generate-from-notes') {
+      document.getElementById('generate-from-notes')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [data, location.hash])
 
   return (
     <Layout
@@ -85,6 +102,12 @@ export function ContentEditorPage() {
           <p className="editor-context">
             Topic: <Link to={`/topics/${data.topicId}`}>{data.topicTitle}</Link>
           </p>
+
+          <GenerateFromLessonSection
+            lessonId={id}
+            lessonBodyMarkdown={data.lessonBodyMarkdown}
+            onSaved={reload}
+          />
 
           <section className="section section-admin">
             <h2 className="section-heading">
@@ -186,6 +209,320 @@ export function ContentEditorPage() {
 
 function formatQuestionType(type: QuizQuestionType): string {
   return type === 'multiple_choice' ? 'Multiple choice' : 'Short answer'
+}
+
+function formatOptionsForEdit(optionsJson: string | null): string {
+  if (!optionsJson) return ''
+  try {
+    const parsed = JSON.parse(optionsJson) as unknown
+    if (Array.isArray(parsed)) {
+      return parsed.map(String).join('\n')
+    }
+  } catch {
+    return optionsJson
+  }
+  return optionsJson
+}
+
+function GenerateFromLessonSection({
+  lessonId,
+  lessonBodyMarkdown,
+  onSaved,
+}: {
+  lessonId: number
+  lessonBodyMarkdown: string
+  onSaved: () => void
+}) {
+  const [draft, setDraft] = useState<GeneratedStudyItems | null>(null)
+  const [sourceMarkdown, setSourceMarkdown] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  const hasLessonNotes = Boolean(lessonBodyMarkdown.trim())
+
+  function resetDraft() {
+    setDraft(null)
+    setSourceMarkdown('')
+    setError(null)
+    setSaveMessage(null)
+  }
+
+  function updateDraft(updater: (current: GeneratedStudyItems) => GeneratedStudyItems) {
+    setDraft((current) => (current ? updater(current) : current))
+  }
+
+  async function handleGenerate() {
+    if (!hasLessonNotes) return
+    setGenerating(true)
+    setError(null)
+    setSaveMessage(null)
+    try {
+      const response = await generateFromMarkdown({ lesson_id: lessonId })
+      setSourceMarkdown(response.source_markdown)
+      setDraft(response.draft)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 503) {
+        setError(
+          'Content generation requires Ollama. Start `ollama serve` and pull the model from .env.',
+        )
+      } else {
+        setError(err instanceof Error ? err.message : 'Generation failed')
+      }
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  async function handleSave() {
+    if (!draft) return
+    setSaving(true)
+    setError(null)
+    setSaveMessage(null)
+    try {
+      for (const card of draft.flashcards) {
+        await createFlashcard(lessonId, {
+          front: card.front.trim(),
+          back: card.back.trim(),
+        })
+      }
+
+      for (const quiz of draft.quizzes) {
+        const savedQuiz = await createQuiz(lessonId, { title: quiz.title.trim() })
+        for (const question of quiz.questions) {
+          await createQuizQuestion(savedQuiz.id, {
+            type: question.type,
+            prompt: question.prompt.trim(),
+            options_json: question.options_json,
+            correct_answer: question.correct_answer.trim(),
+            explanation: question.explanation?.trim() ?? '',
+          })
+        }
+      }
+
+      setSaveMessage('Generated items added to this lesson.')
+      resetDraft()
+      onSaved()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save generated items')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section
+      id="generate-from-notes"
+      className="section section-admin generate-from-lesson"
+    >
+      <h2 className="section-heading">Generate from lesson notes</h2>
+      <p className="editor-generate-intro">
+        Create flashcards and quiz questions from this lesson&apos;s markdown notes. New items are
+        appended — existing content is not removed.
+      </p>
+
+      {!hasLessonNotes ? (
+        <StatusMessage
+          variant="empty"
+          message="This lesson has no markdown notes yet. Add lesson content before generating study items."
+        />
+      ) : (
+        <>
+          <div className="generate-from-lesson-actions">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={generating || Boolean(draft)}
+              onClick={handleGenerate}
+            >
+              {generating ? 'Generating…' : 'Generate from lesson notes'}
+            </Button>
+          </div>
+        </>
+      )}
+
+      {error ? <StatusMessage variant="error" message={error} /> : null}
+      {saveMessage ? <p className="generate-save-message">{saveMessage}</p> : null}
+
+      {draft ? (
+        <div className="generate-preview-panel editor-generate-preview">
+          <h3 className="generate-section-heading">Preview generated items</h3>
+          <FormField label="Source markdown (read-only)">
+            <pre className="generate-source-markdown">{sourceMarkdown}</pre>
+          </FormField>
+
+          <div className="generate-section">
+            <h3 className="generate-section-heading">
+              Flashcards
+              <span className="section-count">{draft.flashcards.length}</span>
+            </h3>
+            {draft.flashcards.length === 0 ? (
+              <StatusMessage variant="empty" message="No flashcards in this draft." />
+            ) : (
+              <div className="generate-table-wrap">
+                <table className="generate-table">
+                  <thead>
+                    <tr>
+                      <th>Front</th>
+                      <th>Back</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {draft.flashcards.map((card, index) => (
+                      <tr key={index}>
+                        <td>
+                          <input
+                            value={card.front}
+                            onChange={(e) =>
+                              updateDraft((d) => {
+                                const flashcards = [...d.flashcards]
+                                flashcards[index] = {
+                                  ...flashcards[index],
+                                  front: e.target.value,
+                                }
+                                return { ...d, flashcards }
+                              })
+                            }
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={card.back}
+                            onChange={(e) =>
+                              updateDraft((d) => {
+                                const flashcards = [...d.flashcards]
+                                flashcards[index] = {
+                                  ...flashcards[index],
+                                  back: e.target.value,
+                                }
+                                return { ...d, flashcards }
+                              })
+                            }
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {draft.quizzes.map((quiz, quizIndex) => (
+            <div key={quizIndex} className="generate-section manage-group">
+              <FormField label="Quiz title">
+                <input
+                  value={quiz.title}
+                  onChange={(e) =>
+                    updateDraft((d) => {
+                      const quizzes = [...d.quizzes]
+                      quizzes[quizIndex] = { ...quizzes[quizIndex], title: e.target.value }
+                      return { ...d, quizzes }
+                    })
+                  }
+                />
+              </FormField>
+              <h3 className="generate-section-heading">
+                Quiz questions
+                <span className="section-count">{quiz.questions.length}</span>
+              </h3>
+              {quiz.questions.length === 0 ? (
+                <StatusMessage variant="empty" message="No questions in this quiz draft." />
+              ) : (
+                <div className="generate-table-wrap">
+                  <table className="generate-table generate-table-wide">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Prompt</th>
+                        <th>Options / answer</th>
+                        <th>Correct</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quiz.questions.map((question, questionIndex) => (
+                        <tr key={questionIndex}>
+                          <td>
+                            <span className="table-muted">{question.type}</span>
+                          </td>
+                          <td>
+                            <input
+                              value={question.prompt}
+                              onChange={(e) =>
+                                updateDraft((d) => {
+                                  const quizzes = [...d.quizzes]
+                                  const questions = [...quizzes[quizIndex].questions]
+                                  questions[questionIndex] = {
+                                    ...questions[questionIndex],
+                                    prompt: e.target.value,
+                                  }
+                                  quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                  return { ...d, quizzes }
+                                })
+                              }
+                            />
+                          </td>
+                          <td>
+                            {question.type === 'multiple_choice' ? (
+                              <textarea
+                                rows={2}
+                                value={formatOptionsForEdit(question.options_json)}
+                                onChange={(e) =>
+                                  updateDraft((d) => {
+                                    const quizzes = [...d.quizzes]
+                                    const questions = [...quizzes[quizIndex].questions]
+                                    questions[questionIndex] = {
+                                      ...questions[questionIndex],
+                                      options_json: optionsFromLines(e.target.value),
+                                    }
+                                    quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                    return { ...d, quizzes }
+                                  })
+                                }
+                              />
+                            ) : (
+                              <span className="table-muted">Short answer</span>
+                            )}
+                          </td>
+                          <td>
+                            <input
+                              value={question.correct_answer}
+                              onChange={(e) =>
+                                updateDraft((d) => {
+                                  const quizzes = [...d.quizzes]
+                                  const questions = [...quizzes[quizIndex].questions]
+                                  questions[questionIndex] = {
+                                    ...questions[questionIndex],
+                                    correct_answer: e.target.value,
+                                  }
+                                  quizzes[quizIndex] = { ...quizzes[quizIndex], questions }
+                                  return { ...d, quizzes }
+                                })
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+
+          <div className="generate-actions">
+            <Button type="button" variant="primary" onClick={handleSave} disabled={saving}>
+              {saving ? 'Saving…' : 'Add to lesson'}
+            </Button>
+            <Button type="button" variant="ghost" onClick={resetDraft} disabled={saving}>
+              Discard draft
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
 }
 
 function AddFlashcardForm({
